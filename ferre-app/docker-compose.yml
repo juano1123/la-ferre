@@ -1,0 +1,17 @@
+services:
+  ferre-app-database:
+    container_name: ferre-app-database
+    image: 'postgres:16-alpine'
+    ports:
+      - '5555:5432'
+    volumes:
+      - ./docker-data/pg:/var/lib/postgresql/data
+      - ./docker/provision/postgres/init:/docker-entrypoint-initdb.d
+    env_file:
+      - .env
+    networks:
+      - ferre-app-network
+
+networks:
+  ferre-app-network:
+    name: ferre-app-network

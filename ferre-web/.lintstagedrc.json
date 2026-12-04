@@ -1,0 +1,4 @@
+{
+  "*.{css,scss,sass,json}": ["pnpm prettier"],
+  "*.{js,jsx,ts,tsx}": ["pnpm test", "pnpm prettier", "pnpm eslint"]
+}

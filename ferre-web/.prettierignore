@@ -1,0 +1,11 @@
+node_modules
+.next
+.husky
+.history
+.swc
+.vscode
+.yarn
+cache/
+coverage/
+cache/config.json
+storybook-static

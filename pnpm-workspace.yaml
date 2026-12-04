@@ -1,0 +1,29 @@
+packages:
+  - ferre-app
+  - ferre-web
+
+# Overrides heredados de ferre-app (seguridad de dependencias transitivas)
+overrides:
+  '@babel/traverse': '>=7.23.2'
+  '@babel/core': '>=7.23.2'
+  semver: '>=7.5.2'
+  cross-spawn: '>=7.0.5'
+  braces: '>=3.0.3'
+  qs: '>=6.14.1'
+  jws: '>=3.2.3'
+  validator: '>=13.15.22'
+  js-yaml: '>=4.1.1'
+  lodash: '>=4.17.23'
+  micromatch: '>=4.0.8'
+  tmp: '>=0.2.4'
+  diff: '>=4.0.4'
+
+allowBuilds:
+  '@parcel/watcher': true
+  '@scarf/scarf': false
+  bcrypt: true
+  core-js-pure: false
+  esbuild: true
+  msw: true
+  sharp: true
+  unrs-resolver: true

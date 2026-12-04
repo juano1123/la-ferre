@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer {
+  body {
+    @apply h-full bg-white text-neutral-800 dark:bg-neutral-800 dark:text-white;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+}
+
+.debug {
+  outline: 1px dashed rgba(255, 0, 0, 0.3);
+}
+
+.debug * {
+  outline: 1px dashed rgba(255, 0, 0, 0.3);
+  background: rgba(255, 0, 0, 0.03);
+}
+
+section {
+  _outline: 1px dashed blue;
+  _border-radius: 4px;
+}
+
+article {
+  _outline: 1px dashed magenta;
+  _border-radius: 4px;
+}

@@ -1,0 +1,29 @@
+{
+  "USER": {
+    "NOT_FOUND": "El usuario con ${id} no fue encontrado"
+  },
+  "ROLE": {
+    "NOT_FOUND": "El rol con {id} no fue encontrado",
+    "ALREADY_EXIST": "El rol ya existe"
+  },
+  "AUTH_STRATEGY": {
+    "INVALID_CREDENTIALS": "Credenciales inválidas"
+  },
+  "CATEGORY": {
+    "NOT_FOUND": "La categoría con id {id} no fue encontrada",
+    "ALREADY_EXIST": "La categoría ya existe en este nivel",
+    "HAS_CHILDREN": "La categoría tiene subcategorías y no puede eliminarse",
+    "HAS_ARTICLES": "La categoría tiene artículos y no puede eliminarse",
+    "CYCLE": "La jerarquía de categorías no puede contener ciclos"
+  },
+  "ARTICLE": {
+    "NOT_FOUND": "El artículo con id {id} no fue encontrado",
+    "UNIQUE_SKU": "El SKU ya existe",
+    "INVALID_CATEGORY": "La categoría no existe"
+  },
+  "STOCK_MOVEMENT": {
+    "ARTICLE_NOT_FOUND": "El artículo con id {id} no fue encontrado",
+    "INVALID_QUANTITY": "Cantidad inválida para este tipo de movimiento",
+    "INSUFFICIENT_STOCK": "Stock insuficiente para realizar este movimiento"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "ferre",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Workspace de Ferre: API (NestJS) + Web (Next.js)",
+  "packageManager": "pnpm@11.6.0",
+  "engines": {
+    "node": ">=20",
+    "pnpm": ">=11"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --stream run dev",
+    "dev:app": "pnpm --dir ferre-app start:dev",
+    "dev:web": "pnpm --dir ferre-web dev -- -p 3001",
+    "build": "pnpm -r build",
+    "build:app": "pnpm --dir ferre-app build",
+    "build:web": "pnpm --dir ferre-web build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "install:all": "pnpm install -r"
+  }
+}

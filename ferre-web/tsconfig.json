@@ -1,0 +1,65 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": ["es6", "es2017", "dom", "dom.iterable", "esnext"],
+    "noImplicitAny": true,
+    "noImplicitThis": true,
+    "strictNullChecks": true,
+    "allowJs": true,
+    "allowSyntheticDefaultImports": true,
+    "jsx": "preserve",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "preserveConstEnums": true,
+    "removeComments": false,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "incremental": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/components/*": ["components/*"],
+      "@/services/*": ["store/services/*"],
+      "@/slices/*": ["store/slices/*"],
+      "@/styles/*": ["styles/*"],
+      "@/public/*": ["public/*"],
+      "@/utils/*": ["utils/*"],
+      "@/store/*": ["store/*"],
+      "@/specs/*": ["specs/*"],
+      "@/images/*": ["public/assets/images/*"],
+      "@/types/*": ["types/*"],
+      "@/views/*": ["views/*"],
+      "@/routes/*": ["routes/*"],
+      "@/config/*": ["config/*"],
+      "@/context/*": ["context/*"],
+      "@/db/*": ["db/*"],
+      "@/hooks/*": ["hooks/*"],
+      "@/server-actions/*": ["server-actions/*"],
+    },
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
+  },
+  "types": ["@testing-library/jest-dom", "jest", "node"],
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    "jest-setup.ts",
+    "next.config.js",
+    "public",
+    "components/**/*",
+    "app/**/*",
+    ".next/types/**/*.ts"
+, "tailwind.config.js"  ],
+  "exclude": ["node_modules"]
+}

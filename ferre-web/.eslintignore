@@ -1,0 +1,8 @@
+**/node_modules/**
+**/.pnpm-store/**
+**/.storybook/**
+**/storybook-static/**
+**/cache/**
+**/public/**
+**/.next/**
+commitlint.config.js

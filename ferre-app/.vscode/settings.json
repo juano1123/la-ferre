@@ -1,0 +1,4 @@
+{
+  "cSpell.words": ["commitlint", "dtos", "nestjs", "randomstring", "typeorm", "uuidv"],
+  "jest.runMode": "on-demand"
+}

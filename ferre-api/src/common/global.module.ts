@@ -33,7 +33,7 @@ import * as winston from 'winston';
       format: winston.format.combine(
         winston.format.timestamp(),
         winston.format.ms(),
-        nestWinstonModuleUtilities.format.nestLike('Ferre App', {
+        nestWinstonModuleUtilities.format.nestLike('Ferre API', {
           colors: true,
           prettyPrint: true,
         }),

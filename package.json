@@ -10,10 +10,10 @@
   },
   "scripts": {
     "dev": "pnpm -r --parallel --stream run dev",
-    "dev:app": "pnpm --dir ferre-app start:dev",
+    "dev:api": "pnpm --dir ferre-api start:dev",
     "dev:web": "pnpm --dir ferre-web dev -- -p 3001",
     "build": "pnpm -r build",
-    "build:app": "pnpm --dir ferre-app build",
+    "build:api": "pnpm --dir ferre-api build",
     "build:web": "pnpm --dir ferre-web build",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",

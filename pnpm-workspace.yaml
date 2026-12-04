@@ -1,8 +1,8 @@
 packages:
-  - ferre-app
+  - ferre-api
   - ferre-web
 
-# Overrides heredados de ferre-app (seguridad de dependencias transitivas)
+# Overrides heredados de ferre-api (seguridad de dependencias transitivas)
 overrides:
   '@babel/traverse': '>=7.23.2'
   '@babel/core': '>=7.23.2'

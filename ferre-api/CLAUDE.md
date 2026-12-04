@@ -1,6 +1,6 @@
-# Ferre App
+# Ferre API
 
-Ferre App backend (Postgres + TypeORM + JWT/RBAC auth). The conventions below are the standard for this repository.
+Ferre API backend (Postgres + TypeORM + JWT/RBAC auth). The conventions below are the standard for this repository.
 
 ## Commands
 

@@ -23,7 +23,7 @@ importers:
 
   .: {}
 
-  ferre-app:
+  ferre-api:
     dependencies:
       '@aws-sdk/client-s3':
         specifier: ^3.1094.0

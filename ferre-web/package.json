@@ -3,7 +3,6 @@
   "version": "3.0.0",
   "private": true,
   "scripts": {
-    "prepare": "husky install",
     "dev": "NEXT_TELEMETRY_DISABLED=1 next dev",
     "build": "NEXT_TELEMETRY_DISABLED=1 next build",
     "lint": "eslint --ext js,jsx,ts,tsx ./",

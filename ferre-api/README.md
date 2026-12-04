@@ -1,8 +1,8 @@
-# Ferre App
+# Ferre API
 
 Backend del sistema de gestión para ferreterías.
 
-Ferre App nace sobre una base NestJS ya probada (autenticación, RBAC, repositorio genérico, migraciones, i18n, almacenamiento de archivos) con el objetivo de construir, de forma incremental y escalable, las funcionalidades que una ferretería necesita para operar: control de stock, búsqueda de artículos, balances y las funciones básicas del rubro.
+Ferre API nace sobre una base NestJS ya probada (autenticación, RBAC, repositorio genérico, migraciones, i18n, almacenamiento de archivos) con el objetivo de construir, de forma incremental y escalable, las funcionalidades que una ferretería necesita para operar: control de stock, búsqueda de artículos, balances y las funciones básicas del rubro.
 
 El **MVP** se concentra en el catálogo de artículos, el control de stock, la búsqueda y los balances. El resto de las funcionalidades (ventas, compras, clientes, presupuestos, listas de precios, multi-depósito, facturación, etc.) se incorpora en etapas posteriores sobre la misma base.
 
@@ -166,7 +166,7 @@ Más detalle en [`src/models/CLAUDE.md`](src/models/CLAUDE.md) y [`CLAUDE.md`](C
 
    ```bash
    git clone <repository-url>
-   cd ferre-app
+   cd ferre-api
    ```
 
 2. **Configurar variables de entorno**

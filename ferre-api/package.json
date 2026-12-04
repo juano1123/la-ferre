@@ -1,7 +1,7 @@
 {
-  "name": "ferre-app",
+  "name": "ferre-api",
   "version": "0.1.0",
-  "description": "Ferre App backend",
+  "description": "Ferre API backend",
   "author": "",
   "private": true,
   "license": "UNLICENSED",
@@ -27,8 +27,6 @@
     "migration:generate": "ts-node src/config/database/migration-tool.ts",
     "migration:run": "pnpm build && pnpm typeorm migration:run -d ./dist/config/database/data.source.js",
     "db:seed": "ts-node -r tsconfig-paths/register src/config/database/run-seeds.ts",
-    "prepare": "husky",
-    "pre-commit": "lint-staged",
     "update-packages": "pnpm update --interactive --latest"
   },
   "dependencies": {

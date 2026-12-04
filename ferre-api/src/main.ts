@@ -12,7 +12,7 @@ async function bootstrap() {
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
 
   const config = new DocumentBuilder()
-    .setTitle('Ferre App')
+    .setTitle('Ferre API')
     .setVersion('1.0')
     .addBearerAuth()
     .build();

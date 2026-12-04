@@ -6,12 +6,12 @@ allowed-tools: Bash, Read, Glob
 
 # Create Migration
 
-This repo's migrations are always **generated**, never hand-written. `pnpm migration:generate <name>` (see `src/config/database/migration-tool.ts`) runs `pnpm build && pnpm typeorm migration:generate -d ./dist/config/database/data.source.js src/database/migrations/<name>` — it diffs the compiled entities in `src/entities/` against the actual schema of the running Postgres database (`ferre-app-database`, via `docker-compose`) and writes the diff as a migration file.
+This repo's migrations are always **generated**, never hand-written. `pnpm migration:generate <name>` (see `src/config/database/migration-tool.ts`) runs `pnpm build && pnpm typeorm migration:generate -d ./dist/config/database/data.source.js src/database/migrations/<name>` — it diffs the compiled entities in `src/entities/` against the actual schema of the running Postgres database (`ferre-api-database`, via `docker-compose`) and writes the diff as a migration file.
 
 ## Steps
 
 1. **Confirm the entity change is already made and saved.** This command diffs against entity files on disk — if you haven't added/changed a column or entity yet, do that first (see `src/entities/`).
-2. **Confirm the local Postgres is up and migrated to the current state** (`docker-compose up -d ferre-app-database`). If the DB is out of sync with previously-generated migrations, the diff will be wrong.
+2. **Confirm the local Postgres is up and migrated to the current state** (`docker-compose up -d ferre-api-database`). If the DB is out of sync with previously-generated migrations, the diff will be wrong.
 3. **Pick a name** in PascalCase-ish descriptive form matching the existing migration (e.g. `AddPhoneNumberToUser`, `CreateOrderTable`) if the user hasn't given one.
 4. **Run it**:
    ```bash

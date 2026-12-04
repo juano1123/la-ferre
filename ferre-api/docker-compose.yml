@@ -1,6 +1,6 @@
 services:
-  ferre-app-database:
-    container_name: ferre-app-database
+  ferre-api-database:
+    container_name: ferre-api-database
     image: 'postgres:16-alpine'
     ports:
       - '5555:5432'
@@ -10,8 +10,8 @@ services:
     env_file:
       - .env
     networks:
-      - ferre-app-network
+      - ferre-api-network
 
 networks:
-  ferre-app-network:
-    name: ferre-app-network
+  ferre-api-network:
+    name: ferre-api-network

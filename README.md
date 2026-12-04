@@ -103,3 +103,13 @@ git add -A
 git commit -m "feat: descripción del cambio"
 git push
 ```
+
+## Git hooks
+
+Un único husky en la raíz (`.husky/`):
+
+- `pre-commit`: lint-staged → prettier + eslint solo sobre los archivos staged de cada proyecto.
+- `commit-msg`: commitlint con Conventional Commits.
+- `pre-push`: tests y build de ambos proyectos.
+
+Para saltear los hooks en un caso puntual: `git commit --no-verify` o `git push --no-verify`.

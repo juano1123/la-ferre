@@ -4,13 +4,13 @@ Ferre API backend (Postgres + TypeORM + JWT/RBAC auth). The conventions below ar
 
 ## Commands
 
-| Command | Description |
-|---------|-------------|
-| `pnpm start:dev` | Dev server, watch mode |
-| `pnpm lint` | ESLint `--fix --max-warnings=0` (zero warnings allowed) |
-| `pnpm test` | Unit tests (Jest) |
-| `pnpm test:e2e` | E2E tests |
-| `pnpm migration:generate <name>` / `pnpm migration:run` | Build first — see Gotchas |
+| Command                                                 | Description                                             |
+| ------------------------------------------------------- | ------------------------------------------------------- |
+| `pnpm start:dev`                                        | Dev server, watch mode                                  |
+| `pnpm lint`                                             | ESLint `--fix --max-warnings=0` (zero warnings allowed) |
+| `pnpm test`                                             | Unit tests (Jest)                                       |
+| `pnpm test:e2e`                                         | E2E tests                                               |
+| `pnpm migration:generate <name>` / `pnpm migration:run` | Build first — see Gotchas                               |
 
 Full script list: `package.json`.
 
@@ -56,4 +56,4 @@ src/
 - Two logging paths coexist: Winston (global bootstrap/filter logging) and `AppLogger`/`LoggerConfig` (a DI wrapper imported ad hoc into feature modules). Check which one a file already uses before adding logging.
 - Husky **enforces branch naming**: `^(feature|bugfix|improvement|prerelease|release|hotfix)/[a-zA-Z0-9._-]+$`, and commitlint restricts commit types to `ci|chore|docs|feat|fix|perf|refactor|revert|style|test` — non-conforming branch/commit is rejected.
 - `pre-push` runs `pnpm test` then `pnpm build` — a push can fail on either even if the commit succeeded.
-- To inspect the local dev DB, use `psql` if it is installed locally (`psql "postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@$POSTGRES_HOST:$POSTGRES_PORT/$POSTGRES_DB"`) or run it inside Docker: `docker exec -it ferre-app-database psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"` (values come from `.env`). Local dev database only — never point this at a deployed environment.
+- To inspect the local dev DB, use `psql` if it is installed locally (`psql "postgresql://$POSTGRES_USER:$POSTGRES_PASSWORD@$POSTGRES_HOST:$POSTGRES_PORT/$POSTGRES_DB"`) or run it inside Docker: `docker exec -it ferre-api-database psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"` (values come from `.env`). Local dev database only — never point this at a deployed environment.

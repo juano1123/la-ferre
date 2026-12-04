@@ -17,6 +17,29 @@
     "build:web": "pnpm --dir ferre-web build",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
-    "install:all": "pnpm install -r"
+    "install:all": "pnpm install -r",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "ferre-api/**/*.{ts,js}": [
+      "pnpm --dir ferre-api exec prettier --write",
+      "pnpm --dir ferre-api exec eslint --fix"
+    ],
+    "ferre-api/**/*.{json,md}": [
+      "pnpm --dir ferre-api exec prettier --write"
+    ],
+    "ferre-web/**/*.{js,jsx,ts,tsx}": [
+      "pnpm --dir ferre-web exec prettier --write",
+      "pnpm --dir ferre-web exec eslint --fix"
+    ],
+    "ferre-web/**/*.{css,scss,sass,json,md}": [
+      "pnpm --dir ferre-web exec prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.1",
+    "@commitlint/config-conventional": "^21.2.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.2.0"
   }
 }

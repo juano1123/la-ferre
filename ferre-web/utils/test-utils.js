@@ -1,4 +1,4 @@
-import { TodosService } from "@/services/TodosService";
+import { api } from "@/services/api";
 import GlobalSlice from "@/slices/GlobalSlice";
 import { configureStore } from "@reduxjs/toolkit";
 import { render as rtlRender } from "@testing-library/react";
@@ -11,11 +11,11 @@ function render(
     store = configureStore({
       reducer: {
         GlobalSlice,
-        [TodosService.reducerPath]: TodosService.reducer
+        [api.reducerPath]: api.reducer
       },
       preloadedState,
       middleware: (getDefaultMiddleware) =>
-        getDefaultMiddleware().concat(TodosService.middleware)
+        getDefaultMiddleware().concat(api.middleware)
     }),
 
     ...renderOptions

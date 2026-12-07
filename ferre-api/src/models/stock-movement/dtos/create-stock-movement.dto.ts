@@ -53,4 +53,15 @@ export class CreateStockMovementDto {
   @MaxLength(500)
   @Transform(({ value }) => value?.trim())
   reason?: string;
+
+  @ApiProperty({
+    description:
+      'Optional customer ID. Only allowed for exit movements and requires StockMovement.Create permission.',
+    example: 'uuid-customer-id',
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsUUID()
+  customerId?: string;
 }

@@ -11,6 +11,7 @@ import { StockMovementDto } from './dtos/stock-movement.dto';
 import { StockMovementsDto } from './dtos/stock-movements.dto';
 import { StockMovementTypeEnum } from './stock-movement-type.enum';
 import {
+  CustomerNotFoundError,
   InsufficientStockError,
   StockMovementRepository,
 } from './stock-movement.repository';
@@ -27,6 +28,7 @@ export class StockMovementService {
   public async create(body: CreateStockMovementDto): Promise<StockMovementDto> {
     const quantity = this.round(body.quantity, STOCK_DECIMALS);
     this.validateQuantity(body.type, quantity);
+    this.validateCustomer(body.type, body.customerId);
 
     const delta =
       body.type === StockMovementTypeEnum.Exit ? -quantity : quantity;
@@ -50,6 +52,13 @@ export class StockMovementService {
           this.i18nService.translate('index.STOCK_MOVEMENT.INSUFFICIENT_STOCK'),
         );
       }
+      if (error instanceof CustomerNotFoundError) {
+        throw new NotFoundException(
+          this.i18nService.translate('index.CUSTOMER.NOT_FOUND', {
+            args: { id: body.customerId },
+          }),
+        );
+      }
       throw error;
     }
   }
@@ -71,6 +80,17 @@ export class StockMovementService {
     if (!Number.isFinite(quantity) || !isValid) {
       throw new BadRequestException(
         this.i18nService.translate('index.STOCK_MOVEMENT.INVALID_QUANTITY'),
+      );
+    }
+  }
+
+  private validateCustomer(
+    type: StockMovementTypeEnum,
+    customerId?: string,
+  ): void {
+    if (customerId && type !== StockMovementTypeEnum.Exit) {
+      throw new BadRequestException(
+        this.i18nService.translate('index.STOCK_MOVEMENT.CUSTOMER_NOT_ALLOWED'),
       );
     }
   }

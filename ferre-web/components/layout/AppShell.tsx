@@ -13,6 +13,7 @@ import Sidebar from "./Sidebar";
 const SECTION_TITLES: { match: string; title: string }[] = [
   { match: "/articulos", title: "Artículos" },
   { match: "/categorias", title: "Categorías" },
+  { match: "/clientes", title: "Clientes" },
   { match: "/movimientos", title: "Movimientos" },
   { match: "/", title: "Resumen" }
 ];

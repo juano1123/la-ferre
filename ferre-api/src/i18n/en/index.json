@@ -37,10 +37,15 @@
     "UNIQUE_SKU": "SKU already exists",
     "INVALID_CATEGORY": "Category does not exist"
   },
+  "CUSTOMER": {
+    "NOT_FOUND": "Customer with id {id} not found",
+    "UNIQUE_DOCUMENT": "A customer with that CI/RUT already exists"
+  },
   "STOCK_MOVEMENT": {
     "ARTICLE_NOT_FOUND": "Article with id {id} not found",
     "INVALID_QUANTITY": "Invalid quantity for this movement type",
-    "INSUFFICIENT_STOCK": "Insufficient stock to perform this movement"
+    "INSUFFICIENT_STOCK": "Insufficient stock to perform this movement",
+    "CUSTOMER_NOT_ALLOWED": "Only exit movements can be linked to a customer"
   },
   "SUCCESS": {
     "OK": "OK"

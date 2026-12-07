@@ -14,6 +14,8 @@ export type UnitOfMeasure =
 
 export type StockMovementType = "Entry" | "Exit" | "Adjustment";
 
+export type CustomerDocumentType = "CI" | "RUT" | "Other";
+
 export type Currency = "UYU" | "USD";
 
 export interface Category {
@@ -45,10 +47,26 @@ export interface Article {
   updatedAt?: string;
 }
 
+export interface Customer {
+  id: string;
+  name: string;
+  documentType: CustomerDocumentType;
+  documentNumber?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  city?: string | null;
+  notes?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface StockMovement {
   id: string;
   articleId: string;
   article?: Article | null;
+  customerId?: string | null;
+  customer?: Customer | null;
   type: StockMovementType;
   quantity: number;
   previousStock: number;
@@ -110,11 +128,25 @@ export interface CategoryInput {
 
 export type CategoryUpdateInput = Partial<CategoryInput>;
 
+export interface CustomerInput {
+  name: string;
+  documentType?: CustomerDocumentType;
+  documentNumber?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  city?: string | null;
+  notes?: string | null;
+}
+
+export type CustomerUpdateInput = Partial<CustomerInput>;
+
 export interface StockMovementInput {
   articleId: string;
   type: StockMovementType;
   quantity: number;
   reason?: string;
+  customerId?: string;
 }
 
 export interface PageQuery {
@@ -130,4 +162,5 @@ export interface ArticleQuery extends PageQuery {
 export interface StockMovementQuery extends PageQuery {
   articleId?: string;
   type?: StockMovementType;
+  customerId?: string;
 }

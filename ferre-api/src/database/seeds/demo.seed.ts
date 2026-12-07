@@ -2,10 +2,12 @@ import * as bcrypt from 'bcrypt';
 import { DataSource, IsNull } from 'typeorm';
 import { Article } from '../../entities/article.entity';
 import { Category } from '../../entities/category.entity';
+import { Customer } from '../../entities/customer.entity';
 import { Role } from '../../entities/role.entity';
 import { StockMovement } from '../../entities/stock-movement.entity';
 import { User } from '../../entities/user.entity';
 import { UnitOfMeasureEnum } from '../../models/article/unit-of-measure.enum';
+import { CustomerDocumentTypeEnum } from '../../models/customer/customer-document-type.enum';
 import { RoleEnum } from '../../models/role/role.enum';
 import { StockMovementTypeEnum } from '../../models/stock-movement/stock-movement-type.enum';
 
@@ -34,6 +36,17 @@ interface DemoArticle {
   currentStock: number;
   /** Units sold in the last movement, used to build a richer history. */
   exitQuantity?: number;
+}
+
+interface DemoCustomer {
+  name: string;
+  documentType: CustomerDocumentTypeEnum;
+  documentNumber: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  city?: string;
+  notes?: string;
 }
 
 const demoCategories: DemoCategory[] = [
@@ -306,6 +319,66 @@ const demoArticles: DemoArticle[] = [
   },
 ];
 
+const demoCustomers: DemoCustomer[] = [
+  {
+    name: 'Juan Pérez',
+    documentType: CustomerDocumentTypeEnum.Ci,
+    documentNumber: '41234567',
+    email: 'juan.perez@example.com',
+    phone: '099 123 456',
+    address: 'Av. 18 de Julio 1234',
+    city: 'Montevideo',
+    notes: 'Cliente minorista',
+  },
+  {
+    name: 'María Rodríguez',
+    documentType: CustomerDocumentTypeEnum.Ci,
+    documentNumber: '39876542',
+    email: 'maria.rodriguez@example.com',
+    phone: '098 234 567',
+    address: 'Bulevar España 2345',
+    city: 'Montevideo',
+  },
+  {
+    name: 'Carlos Silva',
+    documentType: CustomerDocumentTypeEnum.Rut,
+    documentNumber: '21123456001',
+    email: 'carlos.silva@example.com',
+    phone: '091 345 678',
+    address: 'Av. Italia 3456',
+    city: 'Montevideo',
+    notes: 'Empresa constructora',
+  },
+  {
+    name: 'Ferretería El Tornillo',
+    documentType: CustomerDocumentTypeEnum.Rut,
+    documentNumber: '21876543001',
+    email: 'ventas@eltornillo.example.com',
+    phone: '2900 4567',
+    address: 'Rivera 456',
+    city: 'Salto',
+    notes: 'Cliente mayorista',
+  },
+  {
+    name: 'Laura Fernández',
+    documentType: CustomerDocumentTypeEnum.Ci,
+    documentNumber: '45678912',
+    email: 'laura.fernandez@example.com',
+    phone: '095 456 789',
+    address: 'Av. Roosevelt 567',
+    city: 'Punta del Este',
+  },
+  {
+    name: 'Diego Martínez',
+    documentType: CustomerDocumentTypeEnum.Ci,
+    documentNumber: '38765432',
+    email: 'diego.martinez@example.com',
+    phone: '094 567 890',
+    address: 'Av. Artigas 678',
+    city: 'Las Piedras',
+  },
+];
+
 function daysAgo(days: number): Date {
   const date = new Date();
   date.setDate(date.getDate() - days);
@@ -385,9 +458,28 @@ async function seedDemoCategories(
   return byName;
 }
 
+async function seedDemoCustomers(dataSource: DataSource): Promise<Customer[]> {
+  const repository = dataSource.getRepository(Customer);
+  const customers: Customer[] = [];
+
+  for (const demo of demoCustomers) {
+    let record = await repository.findOne({
+      where: { documentNumber: demo.documentNumber },
+    });
+    if (!record) {
+      record = await repository.save(repository.create(demo));
+    }
+    customers.push(record);
+  }
+
+  console.log(`  · ${customers.length} clientes demo disponibles`);
+  return customers;
+}
+
 async function seedDemoArticles(
   dataSource: DataSource,
   categories: Map<string, Category>,
+  customers: Customer[],
 ): Promise<number> {
   const articleRepository = dataSource.getRepository(Article);
   const movementRepository = dataSource.getRepository(StockMovement);
@@ -435,9 +527,14 @@ async function seedDemoArticles(
 
     if (exitQuantity > 0) {
       const exitDate = daysAgo(10 - (created % 6));
+      const customer =
+        customers.length > 0
+          ? customers[created % customers.length]
+          : undefined;
       await movementRepository.save(
         movementRepository.create({
           articleId: article.id,
+          customerId: customer?.id,
           type: StockMovementTypeEnum.Exit,
           quantity: exitQuantity,
           previousStock: entryQuantity,
@@ -450,6 +547,33 @@ async function seedDemoArticles(
     }
   }
 
+  if (customers.length > 0) {
+    let customerIndex = 0;
+    for (const demo of demoArticles) {
+      if (!demo.exitQuantity) continue;
+
+      const article = await articleRepository.findOne({
+        where: { sku: demo.sku },
+      });
+      if (!article) continue;
+
+      const movement = await movementRepository.findOne({
+        where: {
+          articleId: article.id,
+          type: StockMovementTypeEnum.Exit,
+          reason: 'Venta en mostrador',
+          customerId: IsNull(),
+        },
+        order: { createdAt: 'DESC' },
+      });
+      if (!movement) continue;
+
+      movement.customerId = customers[customerIndex % customers.length].id;
+      customerIndex += 1;
+      await movementRepository.save(movement);
+    }
+  }
+
   return created;
 }
 
@@ -457,6 +581,7 @@ export async function seedDemoData(dataSource: DataSource): Promise<void> {
   console.log('Seeding demo data...');
   await seedAdminUser(dataSource);
   const categories = await seedDemoCategories(dataSource);
-  const created = await seedDemoArticles(dataSource, categories);
+  const customers = await seedDemoCustomers(dataSource);
+  const created = await seedDemoArticles(dataSource, categories, customers);
   console.log(`  · ${created} artículos demo creados`);
 }

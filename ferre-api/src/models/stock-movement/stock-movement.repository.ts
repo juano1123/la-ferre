@@ -4,15 +4,18 @@ import { Repository } from 'typeorm';
 import { Elements } from '../../common/dtos/elements.output';
 import { PostgresGenericRepository } from '../../database/postgres/generic-repository.abstract';
 import { Article } from '../../entities/article.entity';
+import { Customer } from '../../entities/customer.entity';
 import { StockMovement } from '../../entities/stock-movement.entity';
 import { CreateStockMovementDto } from './dtos/create-stock-movement.dto';
 import { FindStockMovementsDto } from './dtos/find-stock-movements.dto';
 
-export type StockMovementRelations = 'article'[];
+export type StockMovementRelations = ('article' | 'customer')[];
 
 const STOCK_FACTOR = 1000;
 
 export class InsufficientStockError extends Error {}
+
+export class CustomerNotFoundError extends Error {}
 
 @Injectable()
 export class StockMovementRepository extends PostgresGenericRepository<
@@ -42,6 +45,16 @@ export class StockMovementRepository extends PostgresGenericRepository<
         return null;
       }
 
+      let customer: Customer;
+      if (dto.customerId) {
+        customer = await manager.findOne(Customer, {
+          where: { id: dto.customerId },
+        });
+        if (!customer) {
+          throw new CustomerNotFoundError();
+        }
+      }
+
       const previousMilli = Math.round(
         Number(article.currentStock) * STOCK_FACTOR,
       );
@@ -62,10 +75,12 @@ export class StockMovementRepository extends PostgresGenericRepository<
         previousStock: previousMilli / STOCK_FACTOR,
         resultingStock: resultingMilli / STOCK_FACTOR,
         reason: dto.reason,
+        customerId: dto.customerId,
       });
 
       const savedMovement = await manager.save(movement);
       savedMovement.article = article;
+      if (customer) savedMovement.customer = customer;
       return savedMovement;
     });
   }
@@ -78,6 +93,7 @@ export class StockMovementRepository extends PostgresGenericRepository<
     const query = this.model
       .createQueryBuilder('stockMovement')
       .leftJoinAndSelect('stockMovement.article', 'article')
+      .leftJoinAndSelect('stockMovement.customer', 'customer')
       .orderBy('stockMovement.createdAt', 'DESC');
 
     if (search.articleId) {
@@ -87,6 +103,11 @@ export class StockMovementRepository extends PostgresGenericRepository<
     }
     if (search.type) {
       query.andWhere('stockMovement.type = :type', { type: search.type });
+    }
+    if (search.customerId) {
+      query.andWhere('stockMovement.customerId = :customerId', {
+        customerId: search.customerId,
+      });
     }
     if (pageSize > 0 && search.currentPage !== undefined) {
       query.skip(currentPage * pageSize).take(pageSize);

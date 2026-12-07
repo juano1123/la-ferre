@@ -1,5 +1,5 @@
 import { classNames } from "@/utils/classNames";
-import { Box, Grid, Layers, Repeat, X } from "react-feather";
+import { Box, Grid, Layers, Repeat, Users, X } from "react-feather";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { ComponentType } from "react";
@@ -17,6 +17,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Resumen", icon: Grid },
   { href: "/articulos", label: "Artículos", icon: Box },
   { href: "/categorias", label: "Categorías", icon: Layers },
+  { href: "/clientes", label: "Clientes", icon: Users },
   { href: "/movimientos", label: "Movimientos", icon: Repeat }
 ];
 

@@ -17,6 +17,7 @@ import options from './config/database/orm';
 import { HealthCheckController } from './health-check.controller';
 import { ArticleModule } from './models/article/article.module';
 import { CategoryModule } from './models/category/category.module';
+import { CustomerModule } from './models/customer/customer.module';
 import { FileElementModule } from './models/file-element/file-element.module';
 import { RoleModule } from './models/role/role.module';
 import { StockMovementModule } from './models/stock-movement/stock-movement.module';
@@ -38,6 +39,7 @@ import { UserModule } from './models/user/user.module';
     RoleModule,
     FileElementModule,
     CategoryModule,
+    CustomerModule,
     ArticleModule,
     StockMovementModule,
   ],

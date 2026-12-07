@@ -44,10 +44,15 @@ export type I18nTranslations = {
             "UNIQUE_SKU": string;
             "INVALID_CATEGORY": string;
         };
+        "CUSTOMER": {
+            "NOT_FOUND": string;
+            "UNIQUE_DOCUMENT": string;
+        };
         "STOCK_MOVEMENT": {
             "ARTICLE_NOT_FOUND": string;
             "INVALID_QUANTITY": string;
             "INSUFFICIENT_STOCK": string;
+            "CUSTOMER_NOT_ALLOWED": string;
         };
         "SUCCESS": {
             "OK": string;

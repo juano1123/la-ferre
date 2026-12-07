@@ -21,9 +21,14 @@
     "UNIQUE_SKU": "El SKU ya existe",
     "INVALID_CATEGORY": "La categoría no existe"
   },
+  "CUSTOMER": {
+    "NOT_FOUND": "El cliente con id {id} no fue encontrado",
+    "UNIQUE_DOCUMENT": "Ya existe un cliente con ese CI/RUT"
+  },
   "STOCK_MOVEMENT": {
     "ARTICLE_NOT_FOUND": "El artículo con id {id} no fue encontrado",
     "INVALID_QUANTITY": "Cantidad inválida para este tipo de movimiento",
-    "INSUFFICIENT_STOCK": "Stock insuficiente para realizar este movimiento"
+    "INSUFFICIENT_STOCK": "Stock insuficiente para realizar este movimiento",
+    "CUSTOMER_NOT_ALLOWED": "Solo las salidas pueden asociarse a un cliente"
   }
 }

@@ -6,6 +6,7 @@ export default {
   rootPath: () => "/",
   articlesPath: () => "/articulos",
   categoriesPath: () => "/categorias",
+  customersPath: () => "/clientes",
   movementsPath: () => "/movimientos",
   loginPath: () => "/login",
 

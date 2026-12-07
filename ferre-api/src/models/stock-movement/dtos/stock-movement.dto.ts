@@ -1,6 +1,7 @@
 import { ApiHideProperty, ApiProperty } from '@nestjs/swagger';
 import { Exclude, Type } from 'class-transformer';
 import { ArticleDto } from '../../article/dtos/article.dto';
+import { CustomerDto } from '../../customer/dtos/customer.dto';
 import { StockMovementTypeEnum } from '../stock-movement-type.enum';
 
 export class StockMovementDto {
@@ -25,6 +26,22 @@ export class StockMovementDto {
   })
   @Type(() => ArticleDto)
   article?: ArticleDto;
+
+  @ApiProperty({
+    description: 'Customer ID associated with the movement',
+    example: 'uuid-customer-id',
+    type: String,
+    required: false,
+  })
+  customerId?: string;
+
+  @ApiProperty({
+    description: 'Customer information',
+    type: () => CustomerDto,
+    required: false,
+  })
+  @Type(() => CustomerDto)
+  customer?: CustomerDto;
 
   @ApiProperty({
     description: 'Movement type',

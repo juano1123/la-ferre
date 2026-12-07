@@ -22,4 +22,14 @@ export class FindStockMovementsDto extends FindDto {
   @IsOptional()
   @IsEnum(StockMovementTypeEnum)
   type?: StockMovementTypeEnum;
+
+  @ApiProperty({
+    description: 'Filter movements by customer ID',
+    example: 'uuid-customer-id',
+    type: String,
+    required: false,
+  })
+  @IsOptional()
+  @IsUUID()
+  customerId?: string;
 }

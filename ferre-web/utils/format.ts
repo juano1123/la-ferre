@@ -1,6 +1,7 @@
 import {
   Article,
   Currency,
+  CustomerDocumentType,
   StockMovementType,
   UnitOfMeasure
 } from "@/types/api";
@@ -160,6 +161,27 @@ export const MOVEMENT_TYPE_OPTIONS: {
   { value: "Exit", label: "Salida" },
   { value: "Adjustment", label: "Ajuste" }
 ];
+
+const CUSTOMER_DOCUMENT_TYPE_LABELS: Record<CustomerDocumentType, string> = {
+  CI: "CI",
+  RUT: "RUT",
+  Other: "Otro"
+};
+
+export const CUSTOMER_DOCUMENT_TYPE_OPTIONS = (
+  Object.keys(CUSTOMER_DOCUMENT_TYPE_LABELS) as CustomerDocumentType[]
+).map((value) => ({
+  value,
+  label: CUSTOMER_DOCUMENT_TYPE_LABELS[value]
+}));
+
+export function formatCustomerDocument(
+  documentType: CustomerDocumentType,
+  documentNumber?: string | null
+): string {
+  if (!documentNumber) return "—";
+  return `${CUSTOMER_DOCUMENT_TYPE_LABELS[documentType] ?? documentType} ${documentNumber}`;
+}
 
 export function getInitials(
   firstName?: string,

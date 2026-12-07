@@ -4,6 +4,7 @@ import { I18nService } from 'nestjs-i18n';
 import { StockMovement } from '../../entities/stock-movement.entity';
 import { StockMovementTypeEnum } from './stock-movement-type.enum';
 import {
+  CustomerNotFoundError,
   InsufficientStockError,
   StockMovementRepository,
 } from './stock-movement.repository';
@@ -113,6 +114,54 @@ describe('StockMovementService', () => {
         },
         -4,
       );
+    });
+
+    it('should create an exit with a customer', async () => {
+      const movement = buildMovement({
+        type: StockMovementTypeEnum.Exit,
+        quantity: -4,
+        previousStock: 15,
+        resultingStock: 11,
+        customerId: 'customer-id',
+      });
+      jest
+        .spyOn(stockMovementRepository, 'createWithStockUpdate')
+        .mockResolvedValue(movement);
+
+      const response = await stockMovementService.create({
+        articleId: 'article-id',
+        type: StockMovementTypeEnum.Exit,
+        quantity: 4,
+        customerId: 'customer-id',
+      });
+
+      expect(response).toBe(movement);
+      expect(
+        stockMovementRepository.createWithStockUpdate,
+      ).toHaveBeenCalledWith(
+        {
+          articleId: 'article-id',
+          type: StockMovementTypeEnum.Exit,
+          quantity: 4,
+          customerId: 'customer-id',
+        },
+        -4,
+      );
+    });
+
+    it('should reject a customer on a non-exit movement', async () => {
+      await expect(
+        stockMovementService.create({
+          articleId: 'article-id',
+          type: StockMovementTypeEnum.Entry,
+          quantity: 1,
+          customerId: 'customer-id',
+        }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(
+        stockMovementRepository.createWithStockUpdate,
+      ).not.toHaveBeenCalled();
     });
 
     it('should create a positive adjustment', async () => {
@@ -228,10 +277,25 @@ describe('StockMovementService', () => {
         }),
       ).rejects.toThrow(NotFoundException);
     });
+
+    it('should return NotFoundException if the customer does not exist', async () => {
+      jest
+        .spyOn(stockMovementRepository, 'createWithStockUpdate')
+        .mockRejectedValue(new CustomerNotFoundError());
+
+      await expect(
+        stockMovementService.create({
+          articleId: 'article-id',
+          type: StockMovementTypeEnum.Exit,
+          quantity: 1,
+          customerId: 'missing-customer',
+        }),
+      ).rejects.toThrow(NotFoundException);
+    });
   });
 
   describe('getAll', () => {
-    it('should return movements filtered by article and type', async () => {
+    it('should return movements filtered by article, type and customer', async () => {
       const movement = buildMovement();
       jest
         .spyOn(stockMovementRepository, 'getAllMovements')
@@ -240,12 +304,14 @@ describe('StockMovementService', () => {
       const response = await stockMovementService.getAll({
         articleId: 'article-id',
         type: StockMovementTypeEnum.Entry,
+        customerId: 'customer-id',
       });
 
       expect(response).toEqual({ items: [movement], count: 1 });
       expect(stockMovementRepository.getAllMovements).toHaveBeenCalledWith({
         articleId: 'article-id',
         type: StockMovementTypeEnum.Entry,
+        customerId: 'customer-id',
       });
     });
   });

@@ -9,9 +9,11 @@ import Pagination from "@/components/ui/Pagination";
 import Select from "@/components/ui/Select";
 import Skeleton from "@/components/ui/Skeleton";
 import { useGetArticlesQuery } from "@/store/services/ArticleService";
+import { useGetCustomersQuery } from "@/store/services/CustomerService";
 import { useGetStockMovementsQuery } from "@/store/services/StockMovementService";
 import { StockMovementType } from "@/types/api";
 import {
+  formatCustomerDocument,
   formatDateTime,
   formatQuantity,
   getApiErrorMessage,
@@ -30,6 +32,7 @@ export default function MovementsPage() {
 
   const [type, setType] = useState<StockMovementType | "">("");
   const [articleId, setArticleId] = useState("");
+  const [customerId, setCustomerId] = useState("");
   const [page, setPage] = useState(0);
   const [formOpen, setFormOpen] = useState(false);
 
@@ -37,13 +40,18 @@ export default function MovementsPage() {
     currentPage: page,
     pageSize: PAGE_SIZE,
     type: type || undefined,
-    articleId: articleId || undefined
+    articleId: articleId || undefined,
+    customerId: customerId || undefined
   });
 
   const articlesQuery = useGetArticlesQuery({ currentPage: 0, pageSize: 200 });
+  const customersQuery = useGetCustomersQuery({
+    currentPage: 0,
+    pageSize: 200
+  });
   const data = movementsQuery.data;
   const error = movementsQuery.error;
-  const hasFilters = Boolean(type) || Boolean(articleId);
+  const hasFilters = Boolean(type) || Boolean(articleId) || Boolean(customerId);
 
   useEffect(() => {
     if (router.query.nuevo === "1") setFormOpen(true);
@@ -98,12 +106,29 @@ export default function MovementsPage() {
                   setPage(0);
                 }}
                 aria-label="Filtrar por artículo"
-                className="w-full sm:w-72"
+                className="w-full sm:w-64"
               >
                 <option value="">Todos los artículos</option>
                 {(articlesQuery.data?.items ?? []).map((article) => (
                   <option key={article.id} value={article.id}>
                     {article.sku} · {article.name}
+                  </option>
+                ))}
+              </Select>
+
+              <Select
+                value={customerId}
+                onChange={(event) => {
+                  setCustomerId(event.target.value);
+                  setPage(0);
+                }}
+                aria-label="Filtrar por cliente"
+                className="w-full sm:w-48"
+              >
+                <option value="">Todos los clientes</option>
+                {(customersQuery.data?.items ?? []).map((customer) => (
+                  <option key={customer.id} value={customer.id}>
+                    {customer.name}
                   </option>
                 ))}
               </Select>
@@ -114,6 +139,7 @@ export default function MovementsPage() {
                   onClick={() => {
                     setType("");
                     setArticleId("");
+                    setCustomerId("");
                     setPage(0);
                   }}
                   className="inline-flex h-10 items-center justify-center gap-2 border border-ink-300 bg-white px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-600 transition-colors hover:border-ink-900 hover:text-ink-900"
@@ -162,7 +188,7 @@ export default function MovementsPage() {
               }
               description={
                 hasFilters
-                  ? "Probá con otro artículo o tipo de movimiento."
+                  ? "Probá con otro artículo, tipo de movimiento o cliente."
                   : "Registrá la primera entrada para comenzar el historial de stock."
               }
               action={
@@ -172,6 +198,7 @@ export default function MovementsPage() {
                     onClick={() => {
                       setType("");
                       setArticleId("");
+                      setCustomerId("");
                       setPage(0);
                     }}
                   >
@@ -189,11 +216,12 @@ export default function MovementsPage() {
             />
           ) : (
             <div className="overflow-x-auto">
-              <table className="table-base min-w-[820px]">
+              <table className="table-base min-w-[960px]">
                 <thead>
                   <tr>
                     <th>Fecha</th>
                     <th>Artículo</th>
+                    <th>Cliente</th>
                     <th>Tipo</th>
                     <th className="text-right">Cantidad</th>
                     <th className="text-right">Stock</th>
@@ -222,6 +250,29 @@ export default function MovementsPage() {
                             {movement.article?.sku ??
                               movement.articleId.slice(0, 8)}
                           </p>
+                        </td>
+                        <td className="max-w-[180px]">
+                          {movement.customer ? (
+                            <>
+                              <p className="truncate text-xs font-medium text-ink-900">
+                                {movement.customer.name}
+                              </p>
+                              <p className="truncate text-[10px] text-ink-400">
+                                {movement.customer.documentNumber
+                                  ? formatCustomerDocument(
+                                      movement.customer.documentType,
+                                      movement.customer.documentNumber
+                                    )
+                                  : "Sin documento"}
+                              </p>
+                            </>
+                          ) : movement.customerId ? (
+                            <span className="text-xs italic text-ink-400">
+                              Cliente eliminado
+                            </span>
+                          ) : (
+                            <span className="text-xs text-ink-400">—</span>
+                          )}
                         </td>
                         <td>
                           <Badge tone={meta.tone}>{meta.label}</Badge>
@@ -264,6 +315,7 @@ export default function MovementsPage() {
       <MovementFormModal
         open={formOpen}
         articles={articlesQuery.data?.items ?? []}
+        customers={customersQuery.data?.items ?? []}
         onClose={() => setFormOpen(false)}
       />
     </>

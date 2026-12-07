@@ -6,8 +6,9 @@ import Modal from "@/components/ui/Modal";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import { useCreateStockMovementMutation } from "@/store/services/StockMovementService";
-import { Article, StockMovementType } from "@/types/api";
+import { Article, Customer, StockMovementType } from "@/types/api";
 import {
+  formatCustomerDocument,
   formatQuantity,
   getApiErrorMessage,
   MOVEMENT_TYPE_OPTIONS
@@ -17,12 +18,14 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 interface MovementFormModalProps {
   open: boolean;
   articles: Article[];
+  customers: Customer[];
   onClose: () => void;
 }
 
 export default function MovementFormModal({
   open,
   articles,
+  customers,
   onClose
 }: MovementFormModalProps) {
   const [createMovement, createState] = useCreateStockMovementMutation();
@@ -30,6 +33,7 @@ export default function MovementFormModal({
   const [articleId, setArticleId] = useState("");
   const [type, setType] = useState<StockMovementType>("Entry");
   const [quantity, setQuantity] = useState("");
+  const [customerId, setCustomerId] = useState("");
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState("");
@@ -44,6 +48,7 @@ export default function MovementFormModal({
     setArticleId("");
     setType("Entry");
     setQuantity("");
+    setCustomerId("");
     setReason("");
     setErrors({});
     setApiError("");
@@ -73,6 +78,7 @@ export default function MovementFormModal({
         articleId,
         type,
         quantity: parsedQuantity,
+        customerId: type === "Exit" ? customerId || undefined : undefined,
         reason: reason.trim() || undefined
       }).unwrap();
       onClose();
@@ -152,9 +158,11 @@ export default function MovementFormModal({
             <Select
               id="movement-type"
               value={type}
-              onChange={(event) =>
-                setType(event.target.value as StockMovementType)
-              }
+              onChange={(event) => {
+                const nextType = event.target.value as StockMovementType;
+                setType(nextType);
+                if (nextType !== "Exit") setCustomerId("");
+              }}
             >
               {MOVEMENT_TYPE_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -187,6 +195,37 @@ export default function MovementFormModal({
             />
           </Field>
         </div>
+
+        {type === "Exit" && (
+          <Field
+            label="Cliente"
+            htmlFor="movement-customer"
+            hint={
+              customers.length === 0
+                ? "No hay clientes cargados todavía."
+                : "Opcional. Queda registrado en el historial de la salida."
+            }
+          >
+            <Select
+              id="movement-customer"
+              value={customerId}
+              onChange={(event) => setCustomerId(event.target.value)}
+            >
+              <option value="">Sin cliente</option>
+              {customers.map((customer) => (
+                <option key={customer.id} value={customer.id}>
+                  {customer.name}
+                  {customer.documentNumber
+                    ? ` · ${formatCustomerDocument(
+                        customer.documentType,
+                        customer.documentNumber
+                      )}`
+                    : ""}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
 
         <Field label="Motivo" htmlFor="movement-reason">
           <Textarea

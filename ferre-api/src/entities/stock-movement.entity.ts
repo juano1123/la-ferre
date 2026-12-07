@@ -3,6 +3,7 @@ import { StockMovementTypeEnum } from '../models/stock-movement/stock-movement-t
 import { numericTransformer } from '../common/transformers/numeric.transformer';
 import { Article } from './article.entity';
 import { BaseEntity } from './base/base.entity';
+import { Customer } from './customer.entity';
 
 @Entity()
 @Index(['articleId', 'createdAt'])
@@ -14,6 +15,16 @@ export class StockMovement extends BaseEntity {
     onDelete: 'RESTRICT',
   })
   article?: Article;
+
+  @Column({ type: 'uuid', nullable: true })
+  @Index()
+  customerId?: string;
+
+  @ManyToOne(() => Customer, (customer) => customer.stockMovements, {
+    onDelete: 'SET NULL',
+    nullable: true,
+  })
+  customer?: Customer;
 
   @Column({ type: 'varchar', length: 20, enum: StockMovementTypeEnum })
   type: StockMovementTypeEnum;

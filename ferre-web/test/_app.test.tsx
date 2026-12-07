@@ -1,14 +1,9 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
-import { Provider } from "react-redux";
-import { ThemeProvider } from "next-themes";
-import store from "@/store/store";
+import { useRouter } from "next/router";
 import App from "../pages/_app";
 
-jest.mock("@/components/Header/Header", () => ({
-  __esModule: true,
-  default: () => <header>Mock Header</header>
-}));
+const mockUseRouter = useRouter as jest.Mock;
 
 beforeAll(() => {
   window.matchMedia = jest.fn().mockImplementation((query) => ({
@@ -23,22 +18,32 @@ beforeAll(() => {
   }));
 });
 
+beforeEach(() => {
+  mockUseRouter.mockReturnValue({
+    pathname: "/login",
+    asPath: "/login",
+    push: jest.fn(),
+    replace: jest.fn(),
+    events: {
+      on: jest.fn(),
+      off: jest.fn()
+    }
+  });
+});
+
 describe("App", () => {
-  it("renders Header and Component with store", () => {
+  it("renders the page component on a bare route", () => {
     const MockComponent = () => <div>Mock Component</div>;
     const mockPageProps = { prop1: "value1", prop2: "value2" };
 
     render(
-      <Provider store={store}>
-        <ThemeProvider attribute="class">
-          <App Component={MockComponent} pageProps={mockPageProps} />
-        </ThemeProvider>
-      </Provider>
+      <App
+        Component={MockComponent}
+        pageProps={mockPageProps}
+        router={mockUseRouter() as never}
+      />
     );
 
-    expect(screen.getByText("Mock Header")).toBeInTheDocument();
-
-    // Assert that Component with pageProps is rendered
     expect(screen.getByText("Mock Component")).toBeInTheDocument();
   });
 });

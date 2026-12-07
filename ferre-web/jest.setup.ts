@@ -8,8 +8,13 @@ const mockedUseRouter = jest.fn();
 
 mockedUseRouter.mockImplementation(() => ({
   push: jest.fn(),
+  replace: jest.fn(),
   pathname: "",
-  asPath: ""
+  asPath: "",
+  events: {
+    on: jest.fn(),
+    off: jest.fn()
+  }
 }));
 
 jest.mock(
@@ -25,7 +30,7 @@ jest.mock(
 const intersectionObserverMock = () => ({
   observe: jest.fn(),
   disconnect: jest.fn(),
-  unobserve: jest.fn(),
+  unobserve: jest.fn()
 });
 
 window.IntersectionObserver = jest

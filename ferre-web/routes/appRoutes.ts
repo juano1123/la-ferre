@@ -4,9 +4,13 @@ import { memoize } from "@/utils/memoize";
 
 export default {
   rootPath: () => "/",
-  todosPath: () => "/todos",
-  exampleRouteWithAppRouter: () => "/example",
+  articlesPath: () => "/articulos",
+  categoriesPath: () => "/categorias",
+  movementsPath: () => "/movimientos",
+  loginPath: () => "/login",
 
   /* examples */
+  todosPath: () => "/todos",
+  exampleRouteWithAppRouter: () => "/example",
   exampleDynamicRouteWithParam: memoize((param: string) => `/route/${param}/`)
 };

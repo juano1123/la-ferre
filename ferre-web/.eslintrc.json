@@ -15,10 +15,13 @@
     "next"
   ],
   "rules": {
-    "no-unused-vars": [
+    "no-unused-vars": "off",
+    "@typescript-eslint/no-unused-vars": [
       "error",
       {
-        "vars": "all"
+        "vars": "all",
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "^_"
       }
     ],
     "react/react-in-jsx-scope": "off",

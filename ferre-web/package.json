@@ -3,7 +3,7 @@
   "version": "3.0.0",
   "private": true,
   "scripts": {
-    "dev": "NEXT_TELEMETRY_DISABLED=1 next dev",
+    "dev": "NEXT_TELEMETRY_DISABLED=1 next dev -p 3001",
     "build": "NEXT_TELEMETRY_DISABLED=1 next build",
     "lint": "eslint --ext js,jsx,ts,tsx ./",
     "start": "NEXT_TELEMETRY_DISABLED=1 next start",

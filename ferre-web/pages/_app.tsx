@@ -1,25 +1,39 @@
-import Header from "@/components/Header/Header";
 import store from "@/store/store";
-
 import "@/styles/globals.css";
-
-import { ThemeProvider } from "next-themes";
+import { CurrencyProvider } from "@/context/CurrencyContext";
+import { SessionProvider } from "@/context/SessionContext";
 import { AppProps } from "next/app";
 import { Inter } from "next/font/google";
+import { useRouter } from "next/router";
 import { Provider } from "react-redux";
+import AppShell from "@/components/layout/AppShell";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap"
+});
+
+const BARE_ROUTES = ["/login", "/404"];
 
 function App({ Component, pageProps }: AppProps) {
+  const router = useRouter();
+  const isBareRoute = BARE_ROUTES.includes(router.pathname);
+
   return (
-    <div className={inter.className}>
+    <div className={`${inter.variable} font-sans`}>
       <Provider store={store}>
-        <ThemeProvider attribute="class">
-          <section className="sticky left-0 top-0">
-            <Header></Header>
-          </section>
-          <Component {...pageProps} />
-        </ThemeProvider>
+        <SessionProvider>
+          <CurrencyProvider>
+            {isBareRoute ? (
+              <Component {...pageProps} />
+            ) : (
+              <AppShell>
+                <Component {...pageProps} />
+              </AppShell>
+            )}
+          </CurrencyProvider>
+        </SessionProvider>
       </Provider>
     </div>
   );

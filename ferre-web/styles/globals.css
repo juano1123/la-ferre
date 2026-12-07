@@ -2,29 +2,114 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer {
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
-    @apply h-full bg-white text-neutral-800 dark:bg-neutral-800 dark:text-white;
-    font-size: 16px;
+    @apply min-h-screen bg-paper font-sans text-ink-900;
+    font-size: 15px;
     line-height: 1.5;
+  }
+
+  ::selection {
+    @apply bg-ink-900 text-white;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ink-900 ring-offset-2 ring-offset-paper;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #c9c9c4;
+    border: 3px solid #f4f4f1;
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #8c8c85;
   }
 }
 
-.debug {
-  outline: 1px dashed rgba(255, 0, 0, 0.3);
+@layer components {
+  .field-label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-500;
+  }
+
+  .panel {
+    @apply border border-ink-200 bg-white;
+  }
+
+  .panel-muted {
+    @apply border border-ink-200 bg-ink-50;
+  }
+
+  .input-base {
+    @apply h-10 w-full border border-ink-300 bg-white px-3 text-sm text-ink-900 transition-colors placeholder:text-ink-400 focus:border-ink-900 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:bg-ink-100 disabled:text-ink-400;
+  }
+
+  .input-error {
+    @apply border-error-200 focus:border-error-200;
+  }
+
+  .table-base {
+    @apply w-full border-collapse text-left text-sm;
+  }
+
+  .table-base thead th {
+    @apply border-b border-ink-200 bg-ink-50 px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-500;
+  }
+
+  .table-base tbody td {
+    @apply border-b border-ink-100 px-4 py-3.5 align-middle text-ink-700;
+  }
+
+  .table-base tbody tr {
+    @apply transition-colors hover:bg-ink-50/70;
+  }
 }
 
-.debug * {
-  outline: 1px dashed rgba(255, 0, 0, 0.3);
-  background: rgba(255, 0, 0, 0.03);
-}
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
 
-section {
-  _outline: 1px dashed blue;
-  _border-radius: 4px;
-}
+  .bg-blueprint {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
 
-article {
-  _outline: 1px dashed magenta;
-  _border-radius: 4px;
+  .bg-blueprint-dark {
+    background-image:
+      linear-gradient(to right, rgba(10, 10, 9, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(10, 10, 9, 0.06) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }

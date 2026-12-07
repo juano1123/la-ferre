@@ -1,45 +1,90 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import {
+  buildSession,
+  clearSession,
+  readSession,
+  Session,
+  writeSession
+} from "@/store/auth";
+import { LoginResponse } from "@/types/api";
+import {
+  BaseQueryFn,
+  createApi,
+  FetchArgs,
+  fetchBaseQuery,
+  FetchBaseQueryError
+} from "@reduxjs/toolkit/query/react";
 
-//RTK-Query code splitting guide https://redux-toolkit.js.org/rtk-query/usage/code-splitting
+const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
-// Create our baseQuery instance
-const baseQuery = fetchBaseQuery({
-  baseUrl: `${process.env.NEXT_PUBLIC_TODOS_API_URL}/api/`
-  //   prepareHeaders: (headers, { getState }) => {
-  //     // By default, if we have a token in the store, let's use that for authenticated requests
-  //     const token = (getState() as RootState).auth.token
-  //     if (token) {
-  //       headers.set('authentication', `Bearer ${token}`)
-  //     }
-  //     return headers
-  //   },
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl,
+  prepareHeaders: (headers) => {
+    const session = readSession();
+    if (session?.accessToken)
+      headers.set("authorization", `Bearer ${session.accessToken}`);
+    return headers;
+  }
 });
 
-//const baseQueryWithRetry = retry(baseQuery, { maxRetries: 6 })
+function isAuthRequest(args: string | FetchArgs): boolean {
+  const url = typeof args === "string" ? args : args.url;
+  return url.includes("/auth/login") || url.includes("/auth/refresh-token");
+}
 
-/**
- * Create a base API to inject endpoints into elsewhere.
- * Components using this API should import from the injected site,
- * in order to get the appropriate types,
- * and to ensure that the file injecting the endpoints is loaded
- */
+async function refreshSession(): Promise<Session | null> {
+  const session = readSession();
+  if (!session?.refreshToken) return null;
+
+  try {
+    const response = await fetch(`${baseUrl}/auth/refresh-token`, {
+      method: "GET",
+      headers: { Authorization: `Bearer ${session.refreshToken}` }
+    });
+    if (!response.ok) return null;
+
+    const data = (await response.json()) as LoginResponse;
+    if (!data.accessToken) return null;
+
+    const nextSession: Session = {
+      ...session,
+      ...buildSession(data, session.email),
+      email: session.email
+    };
+    writeSession(nextSession);
+    return nextSession;
+  } catch {
+    return null;
+  }
+}
+
+const baseQueryWithReauth: BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError
+> = async (args, api, extraOptions) => {
+  let result = await rawBaseQuery(args, api, extraOptions);
+
+  if (result.error?.status === 401 && !isAuthRequest(args)) {
+    const refreshed = await refreshSession();
+    if (refreshed) {
+      result = await rawBaseQuery(args, api, extraOptions);
+    } else {
+      clearSession();
+      if (
+        typeof window !== "undefined" &&
+        window.location.pathname !== "/login"
+      ) {
+        window.location.assign("/login");
+      }
+    }
+  }
+
+  return result;
+};
+
 export const api = createApi({
-  /**
-   * `reducerPath` is optional and will not be required by most users.
-   * This is useful if you have multiple API definitions,
-   * e.g. where each has a different domain, with no interaction between endpoints.
-   * Otherwise, a single API definition should be used in order to support tag invalidation,
-   * among other features
-   */
-  reducerPath: "splitApi",
-  /**
-   * A bare bones base query would just be `baseQuery: fetchBaseQuery({ baseUrl: '/' })`
-   */
-  baseQuery: baseQuery,
-  /**
-   * This api has endpoints injected in adjacent files,
-   * which is why no endpoints are shown below.
-   * If you want all endpoints defined in the same file, they could be included here instead
-   */
+  reducerPath: "api",
+  baseQuery: baseQueryWithReauth,
+  tagTypes: ["Article", "Category", "StockMovement", "StockBalance", "Session"],
   endpoints: () => ({})
 });

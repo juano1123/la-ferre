@@ -1,3 +1,4 @@
+import ArticleAutocomplete from "@/components/articles/ArticleAutocomplete";
 import Alert from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
@@ -13,11 +14,10 @@ import {
   getApiErrorMessage,
   MOVEMENT_TYPE_OPTIONS
 } from "@/utils/format";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 interface MovementFormModalProps {
   open: boolean;
-  articles: Article[];
   customers: Customer[];
   defaultType?: StockMovementType;
   defaultCustomerId?: string;
@@ -26,7 +26,6 @@ interface MovementFormModalProps {
 
 export default function MovementFormModal({
   open,
-  articles,
   customers,
   defaultType,
   defaultCustomerId,
@@ -34,7 +33,7 @@ export default function MovementFormModal({
 }: MovementFormModalProps) {
   const [createMovement, createState] = useCreateStockMovementMutation();
 
-  const [articleId, setArticleId] = useState("");
+  const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [type, setType] = useState<StockMovementType>("Entry");
   const [quantity, setQuantity] = useState("");
   const [customerId, setCustomerId] = useState("");
@@ -42,15 +41,10 @@ export default function MovementFormModal({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [apiError, setApiError] = useState("");
 
-  const selectedArticle = useMemo(
-    () => articles.find((article) => article.id === articleId),
-    [articles, articleId]
-  );
-
   useEffect(() => {
     if (!open) return;
     const initialType = defaultType ?? "Entry";
-    setArticleId("");
+    setSelectedArticle(null);
     setType(initialType);
     setQuantity("");
     setCustomerId(initialType === "Exit" ? (defaultCustomerId ?? "") : "");
@@ -66,7 +60,7 @@ export default function MovementFormModal({
     const nextErrors: Record<string, string> = {};
     const parsedQuantity = Number(quantity.replace(",", "."));
 
-    if (!articleId) nextErrors.articleId = "Elegí un artículo.";
+    if (!selectedArticle) nextErrors.articleId = "Elegí un artículo.";
     if (!quantity.trim() || !Number.isFinite(parsedQuantity)) {
       nextErrors.quantity = "Ingresá una cantidad válida.";
     } else if (type !== "Adjustment" && parsedQuantity <= 0) {
@@ -76,11 +70,11 @@ export default function MovementFormModal({
     }
 
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0 || !selectedArticle) return;
 
     try {
       await createMovement({
-        articleId,
+        articleId: selectedArticle.id,
         type,
         quantity: parsedQuantity,
         customerId: type === "Exit" ? customerId || undefined : undefined,
@@ -131,19 +125,21 @@ export default function MovementFormModal({
           required
           error={errors.articleId}
         >
-          <Select
+          <ArticleAutocomplete
             id="movement-article"
-            value={articleId}
-            onChange={(event) => setArticleId(event.target.value)}
+            value={selectedArticle}
+            onChange={(article) => {
+              setSelectedArticle(article);
+              setErrors((current) => {
+                if (!current.articleId) return current;
+                const next = { ...current };
+                delete next.articleId;
+                return next;
+              });
+            }}
             invalid={Boolean(errors.articleId)}
-          >
-            <option value="">Elegí un artículo</option>
-            {articles.map((article) => (
-              <option key={article.id} value={article.id}>
-                {article.sku} · {article.name}
-              </option>
-            ))}
-          </Select>
+            ariaLabel="Artículo"
+          />
         </Field>
 
         {selectedArticle && (

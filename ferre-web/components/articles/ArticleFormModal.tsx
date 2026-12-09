@@ -1,3 +1,4 @@
+import CategoryAutocomplete from "@/components/categories/CategoryAutocomplete";
 import Alert from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
@@ -253,20 +254,15 @@ export default function ArticleFormModal({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Categoría" htmlFor="article-category">
-            <Select
+            <CategoryAutocomplete
               id="article-category"
               value={form.categoryId}
-              onChange={(event) =>
-                updateField("categoryId", event.target.value)
-              }
-            >
-              <option value="">Sin categoría</option>
-              {categoryOptions.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {`${"— ".repeat(category.depth)}${category.name}`}
-                </option>
-              ))}
-            </Select>
+              onChange={(categoryId) => updateField("categoryId", categoryId)}
+              options={categoryOptions}
+              placeholder="Sin categoría"
+              emptyOptionLabel="Sin categoría"
+              ariaLabel="Categoría"
+            />
           </Field>
 
           <Field label="Unidad de medida" htmlFor="article-unit" required>

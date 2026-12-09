@@ -1,9 +1,9 @@
+import CategoryAutocomplete from "@/components/categories/CategoryAutocomplete";
 import Alert from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import Field from "@/components/ui/Field";
 import Input from "@/components/ui/Input";
 import Modal from "@/components/ui/Modal";
-import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import {
   useCreateCategoryMutation,
@@ -162,18 +162,15 @@ export default function CategoryFormModal({
           htmlFor="category-parent"
           hint="Dejalo vacío para crear una categoría raíz."
         >
-          <Select
+          <CategoryAutocomplete
             id="category-parent"
             value={parentId}
-            onChange={(event) => setParentId(event.target.value)}
-          >
-            <option value="">Sin categoría padre</option>
-            {parentOptions.map((option) => (
-              <option key={option.id} value={option.id}>
-                {`${"— ".repeat(option.depth)}${option.name}`}
-              </option>
-            ))}
-          </Select>
+            onChange={setParentId}
+            options={parentOptions}
+            placeholder="Sin categoría padre"
+            emptyOptionLabel="Sin categoría padre"
+            ariaLabel="Categoría padre"
+          />
         </Field>
 
         {apiError && <Alert>{apiError}</Alert>}

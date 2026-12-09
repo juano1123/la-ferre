@@ -10,7 +10,6 @@ import PageHeader from "@/components/ui/PageHeader";
 import Pagination from "@/components/ui/Pagination";
 import Skeleton from "@/components/ui/Skeleton";
 import StatCard from "@/components/ui/StatCard";
-import { useGetArticlesQuery } from "@/store/services/ArticleService";
 import {
   useDeleteCustomerMutation,
   useGetCustomerQuery
@@ -75,11 +74,6 @@ export default function CustomerDetailPage() {
     },
     { skip: !customerId }
   );
-  const articlesQuery = useGetArticlesQuery(
-    { currentPage: 0, pageSize: 200 },
-    { skip: !movementOpen }
-  );
-
   const [deleteCustomer, deleteState] = useDeleteCustomerMutation();
 
   const customer = customerQuery.data;
@@ -456,7 +450,6 @@ export default function CustomerDetailPage() {
 
       <MovementFormModal
         open={movementOpen}
-        articles={articlesQuery.data?.items ?? []}
         customers={[customer]}
         defaultType="Exit"
         defaultCustomerId={customer.id}

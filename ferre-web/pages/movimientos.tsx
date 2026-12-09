@@ -1,3 +1,4 @@
+import ArticleAutocomplete from "@/components/articles/ArticleAutocomplete";
 import MovementFormModal from "@/components/movements/MovementFormModal";
 import Alert from "@/components/ui/Alert";
 import Badge from "@/components/ui/Badge";
@@ -8,10 +9,9 @@ import PageHeader from "@/components/ui/PageHeader";
 import Pagination from "@/components/ui/Pagination";
 import Select from "@/components/ui/Select";
 import Skeleton from "@/components/ui/Skeleton";
-import { useGetArticlesQuery } from "@/store/services/ArticleService";
 import { useGetCustomersQuery } from "@/store/services/CustomerService";
 import { useGetStockMovementsQuery } from "@/store/services/StockMovementService";
-import { StockMovementType } from "@/types/api";
+import { Article, StockMovementType } from "@/types/api";
 import {
   formatCustomerDocument,
   formatDateTime,
@@ -31,7 +31,7 @@ export default function MovementsPage() {
   const router = useRouter();
 
   const [type, setType] = useState<StockMovementType | "">("");
-  const [articleId, setArticleId] = useState("");
+  const [article, setArticle] = useState<Article | null>(null);
   const [customerId, setCustomerId] = useState("");
   const [page, setPage] = useState(0);
   const [formOpen, setFormOpen] = useState(false);
@@ -40,18 +40,17 @@ export default function MovementsPage() {
     currentPage: page,
     pageSize: PAGE_SIZE,
     type: type || undefined,
-    articleId: articleId || undefined,
+    articleId: article?.id || undefined,
     customerId: customerId || undefined
   });
 
-  const articlesQuery = useGetArticlesQuery({ currentPage: 0, pageSize: 200 });
   const customersQuery = useGetCustomersQuery({
     currentPage: 0,
     pageSize: 200
   });
   const data = movementsQuery.data;
   const error = movementsQuery.error;
-  const hasFilters = Boolean(type) || Boolean(articleId) || Boolean(customerId);
+  const hasFilters = Boolean(type) || Boolean(article) || Boolean(customerId);
 
   useEffect(() => {
     if (router.query.nuevo === "1") setFormOpen(true);
@@ -99,22 +98,16 @@ export default function MovementsPage() {
                 ))}
               </Select>
 
-              <Select
-                value={articleId}
-                onChange={(event) => {
-                  setArticleId(event.target.value);
+              <ArticleAutocomplete
+                value={article}
+                onChange={(nextArticle) => {
+                  setArticle(nextArticle);
                   setPage(0);
                 }}
-                aria-label="Filtrar por artículo"
+                placeholder="Todos los artículos"
+                ariaLabel="Filtrar por artículo"
                 className="w-full sm:w-64"
-              >
-                <option value="">Todos los artículos</option>
-                {(articlesQuery.data?.items ?? []).map((article) => (
-                  <option key={article.id} value={article.id}>
-                    {article.sku} · {article.name}
-                  </option>
-                ))}
-              </Select>
+              />
 
               <Select
                 value={customerId}
@@ -138,7 +131,7 @@ export default function MovementsPage() {
                   type="button"
                   onClick={() => {
                     setType("");
-                    setArticleId("");
+                    setArticle(null);
                     setCustomerId("");
                     setPage(0);
                   }}
@@ -197,7 +190,7 @@ export default function MovementsPage() {
                     variant="secondary"
                     onClick={() => {
                       setType("");
-                      setArticleId("");
+                      setArticle(null);
                       setCustomerId("");
                       setPage(0);
                     }}
@@ -314,7 +307,6 @@ export default function MovementsPage() {
 
       <MovementFormModal
         open={formOpen}
-        articles={articlesQuery.data?.items ?? []}
         customers={customersQuery.data?.items ?? []}
         onClose={() => setFormOpen(false)}
       />

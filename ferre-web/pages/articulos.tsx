@@ -1,4 +1,5 @@
 import ArticleFormModal from "@/components/articles/ArticleFormModal";
+import CategoryAutocomplete from "@/components/categories/CategoryAutocomplete";
 import Alert from "@/components/ui/Alert";
 import Badge from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -8,7 +9,6 @@ import EmptyState from "@/components/ui/EmptyState";
 import Input from "@/components/ui/Input";
 import PageHeader from "@/components/ui/PageHeader";
 import Pagination from "@/components/ui/Pagination";
-import Select from "@/components/ui/Select";
 import Skeleton from "@/components/ui/Skeleton";
 import { useCurrency } from "@/context/CurrencyContext";
 import {
@@ -170,22 +170,18 @@ export default function ArticlesPage() {
                 />
               </div>
 
-              <Select
+              <CategoryAutocomplete
                 value={categoryId}
-                onChange={(event) => {
-                  setCategoryId(event.target.value);
+                onChange={(nextCategoryId) => {
+                  setCategoryId(nextCategoryId);
                   setPage(0);
                 }}
-                aria-label="Filtrar por categoría"
+                options={categoryOptions}
+                placeholder="Todas las categorías"
+                emptyOptionLabel="Todas las categorías"
+                ariaLabel="Filtrar por categoría"
                 className="w-full sm:w-52"
-              >
-                <option value="">Todas las categorías</option>
-                {categoryOptions.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {`${"— ".repeat(category.depth)}${category.name}`}
-                  </option>
-                ))}
-              </Select>
+              />
 
               <button
                 type="button"

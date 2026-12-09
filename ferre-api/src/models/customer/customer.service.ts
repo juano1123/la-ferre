@@ -10,6 +10,7 @@ import { I18nTranslations } from '../../generated/i18n.generated';
 import { CustomerDocumentTypeEnum } from './customer-document-type.enum';
 import { CustomerRepository } from './customer.repository';
 import { CreateCustomerDto } from './dtos/create-customer.dto';
+import { CustomerDetailDto } from './dtos/customer-detail.dto';
 import { CustomerDto } from './dtos/customer.dto';
 import { CustomersDto } from './dtos/customers.dto';
 import { UpdateCustomerDto } from './dtos/update-customer.dto';
@@ -33,8 +34,10 @@ export class CustomerService {
     return { count: result.count, items: result.items };
   }
 
-  public async get(id: string): Promise<CustomerDto> {
-    return await this.getCustomerEntity(id);
+  public async get(id: string): Promise<CustomerDetailDto> {
+    const customer = await this.getCustomerEntity(id);
+    const stats = await this.customerRepository.getExitStats(id);
+    return { ...customer, stats };
   }
 
   public async create(body: CreateCustomerDto): Promise<CustomerDto> {

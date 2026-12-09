@@ -20,8 +20,17 @@ import {
   getApiErrorMessage
 } from "@/utils/format";
 import Head from "next/head";
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Edit2, Plus, Search, Trash2, Users, X } from "react-feather";
+import {
+  ArrowRight,
+  Edit2,
+  Plus,
+  Search,
+  Trash2,
+  Users,
+  X
+} from "react-feather";
 
 const PAGE_SIZE = 10;
 
@@ -194,16 +203,19 @@ export default function CustomersPage() {
                     <th>Contacto</th>
                     <th>Ubicación</th>
                     <th>Alta</th>
-                    <th className="w-[96px] text-right">Acciones</th>
+                    <th className="w-[128px] text-right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.items.map((customer) => (
                     <tr key={customer.id}>
                       <td className="max-w-[260px]">
-                        <p className="truncate font-medium text-ink-900">
+                        <Link
+                          href={`/clientes/${customer.id}`}
+                          className="block truncate font-medium text-ink-900 hover:underline"
+                        >
                           {customer.name}
-                        </p>
+                        </Link>
                         <p className="truncate text-xs text-ink-400">
                           {customer.notes || "Sin notas"}
                         </p>
@@ -241,6 +253,14 @@ export default function CustomersPage() {
                       </td>
                       <td>
                         <div className="flex justify-end gap-1">
+                          <Link
+                            href={`/clientes/${customer.id}`}
+                            aria-label={`Ver ficha de ${customer.name}`}
+                            title="Ver ficha"
+                            className="flex h-8 w-8 items-center justify-center border border-transparent text-ink-400 transition-colors hover:border-ink-300 hover:bg-white hover:text-ink-900"
+                          >
+                            <ArrowRight size={15} />
+                          </Link>
                           <button
                             type="button"
                             onClick={() => openEdit(customer)}

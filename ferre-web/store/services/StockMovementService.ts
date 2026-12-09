@@ -17,7 +17,7 @@ export const stockMovementApi = api.injectEndpoints({
     }),
     createStockMovement: builder.mutation<StockMovement, StockMovementInput>({
       query: (body) => ({ url: "/stock-movement", method: "POST", body }),
-      invalidatesTags: ["StockMovement", "Article", "StockBalance"]
+      invalidatesTags: ["StockMovement", "Article", "StockBalance", "Customer"]
     })
   })
 });

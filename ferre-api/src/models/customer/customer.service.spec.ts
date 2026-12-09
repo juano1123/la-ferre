@@ -31,6 +31,7 @@ describe('CustomerService', () => {
     update: jest.fn(),
     softRemove: jest.fn(),
     findByDocumentNumber: jest.fn(),
+    getExitStats: jest.fn(),
   };
 
   beforeAll(async () => {
@@ -86,11 +87,41 @@ describe('CustomerService', () => {
   });
 
   describe('get', () => {
-    it('should return a customer by id', async () => {
+    it('should return a customer with their exit statistics', async () => {
       const customer = buildCustomer();
+      const stats = {
+        totalExits: 3,
+        totalUnits: 12.5,
+        distinctArticles: 2,
+        lastExitAt: new Date('2026-12-08T14:30:00.000Z'),
+      };
       jest.spyOn(customerRepository, 'get').mockResolvedValue(customer);
+      jest.spyOn(customerRepository, 'getExitStats').mockResolvedValue(stats);
 
-      await expect(customerService.get('customer-id')).resolves.toBe(customer);
+      await expect(customerService.get('customer-id')).resolves.toEqual({
+        ...customer,
+        stats,
+      });
+      expect(customerRepository.getExitStats).toHaveBeenCalledWith(
+        'customer-id',
+      );
+    });
+
+    it('should return zeroed statistics when the customer has no exits', async () => {
+      const customer = buildCustomer();
+      const stats = {
+        totalExits: 0,
+        totalUnits: 0,
+        distinctArticles: 0,
+        lastExitAt: null,
+      };
+      jest.spyOn(customerRepository, 'get').mockResolvedValue(customer);
+      jest.spyOn(customerRepository, 'getExitStats').mockResolvedValue(stats);
+
+      await expect(customerService.get('customer-id')).resolves.toEqual({
+        ...customer,
+        stats,
+      });
     });
 
     it('should return NotFoundException when the customer does not exist', async () => {
@@ -99,6 +130,7 @@ describe('CustomerService', () => {
       await expect(customerService.get('missing-id')).rejects.toThrow(
         NotFoundException,
       );
+      expect(customerRepository.getExitStats).not.toHaveBeenCalled();
     });
   });
 

@@ -1,6 +1,7 @@
 import { api } from "@/store/services/api";
 import {
   Customer,
+  CustomerDetail,
   CustomerInput,
   CustomerUpdateInput,
   PageQuery,
@@ -13,7 +14,7 @@ export const customerApi = api.injectEndpoints({
       query: (params) => ({ url: "/customer", params: params ?? {} }),
       providesTags: ["Customer"]
     }),
-    getCustomer: builder.query<Customer, string>({
+    getCustomer: builder.query<CustomerDetail, string>({
       query: (id) => `/customer/${id}`,
       providesTags: ["Customer"]
     }),

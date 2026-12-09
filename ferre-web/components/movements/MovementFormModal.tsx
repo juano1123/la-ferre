@@ -19,6 +19,8 @@ interface MovementFormModalProps {
   open: boolean;
   articles: Article[];
   customers: Customer[];
+  defaultType?: StockMovementType;
+  defaultCustomerId?: string;
   onClose: () => void;
 }
 
@@ -26,6 +28,8 @@ export default function MovementFormModal({
   open,
   articles,
   customers,
+  defaultType,
+  defaultCustomerId,
   onClose
 }: MovementFormModalProps) {
   const [createMovement, createState] = useCreateStockMovementMutation();
@@ -45,14 +49,15 @@ export default function MovementFormModal({
 
   useEffect(() => {
     if (!open) return;
+    const initialType = defaultType ?? "Entry";
     setArticleId("");
-    setType("Entry");
+    setType(initialType);
     setQuantity("");
-    setCustomerId("");
+    setCustomerId(initialType === "Exit" ? (defaultCustomerId ?? "") : "");
     setReason("");
     setErrors({});
     setApiError("");
-  }, [open]);
+  }, [open, defaultType, defaultCustomerId]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

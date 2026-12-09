@@ -27,6 +27,7 @@ import { UnauthorizedRequestDto } from '../../common/dtos/unauthorized-request.d
 import { PermissionManager } from '../../common/guards/permission.guard/permissions';
 import { CustomerService } from './customer.service';
 import { CreateCustomerDto } from './dtos/create-customer.dto';
+import { CustomerDetailDto } from './dtos/customer-detail.dto';
 import { CustomerDto } from './dtos/customer.dto';
 import { CustomersDto } from './dtos/customers.dto';
 import { UpdateCustomerDto } from './dtos/update-customer.dto';
@@ -80,7 +81,8 @@ export class CustomerController {
   @Permission(PermissionManager.Customer.Get)
   @ApiOperation({
     summary: 'Get customer by ID',
-    description: 'Retrieve detailed information of a specific customer.',
+    description:
+      'Retrieve detailed information of a specific customer, including aggregated statistics of their stock exits.',
   })
   @ApiParam({
     name: 'id',
@@ -89,11 +91,11 @@ export class CustomerController {
   })
   @ApiResponse({
     status: 200,
-    type: CustomerDto,
+    type: CustomerDetailDto,
     description: 'Customer retrieved successfully',
   })
-  @Serialize(CustomerDto)
-  public async get(@Param('id') id: string): Promise<CustomerDto> {
+  @Serialize(CustomerDetailDto)
+  public async get(@Param('id') id: string): Promise<CustomerDetailDto> {
     return await this.customerService.get(id);
   }
 

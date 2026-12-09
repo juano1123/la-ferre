@@ -43,25 +43,25 @@ La prioridad es que el sistema sea **escalable**: la base ya separa responsabili
 
 ## Visión funcional
 
-| Módulo | Descripción | Etapa | Estado |
-|--------|-------------|-------|--------|
-| Autenticación y usuarios | Login, refresh token, recuperación de contraseña, CRUD de usuarios | Base | Disponible |
-| Roles y permisos (RBAC) | Roles `Admin`/`User` y permisos por acción sobre cada modelo | Base | Disponible |
-| Archivos | Subida, listado y borrado de archivos con almacenamiento en AWS S3 | Base | Disponible |
-| Artículos | Catálogo de productos: SKU, categoría, unidad de medida y precios | MVP | Disponible |
-| Categorías | Categorías jerárquicas con categoría padre e hijos | MVP | Disponible |
-| Inventario y stock | Existencias, stock mínimo, movimientos (entrada/salida/ajuste) y alertas | MVP | Disponible |
-| Búsqueda de artículos | Búsqueda por nombre, SKU, descripción, categoría y filtros combinados | MVP | Disponible |
-| Balances e informes | Stock valorizado por artículo y por categoría, y listado de movimientos | MVP | Disponible |
-| Ventas y caja | Ventas, medios de pago y cierre de caja | Siguiente etapa | Pendiente |
-| Compras y proveedores | Órdenes de compra, recepción de mercadería y cuentas con proveedores | Siguiente etapa | Pendiente |
-| Clientes | Datos de clientes y cuenta corriente | Siguiente etapa | Pendiente |
-| Presupuestos | Cotizaciones y presupuestos para clientes | Siguiente etapa | Pendiente |
-| Listas de precios | Precios diferenciados por lista o tipo de cliente | Siguiente etapa | Pendiente |
-| Multi-depósito | Stock separado por sucursal o depósito | Siguiente etapa | Pendiente |
-| Facturación e IVA | Comprobantes y cálculo de impuestos | Siguiente etapa | Pendiente |
-| Códigos de barras | Generación, lectura y búsqueda por código de barras | Siguiente etapa | Pendiente |
-| Auditoría | Registro de operaciones sensibles y trazabilidad de cambios | Siguiente etapa | Pendiente |
+| Módulo                   | Descripción                                                                       | Etapa           | Estado     |
+| ------------------------ | --------------------------------------------------------------------------------- | --------------- | ---------- |
+| Autenticación y usuarios | Login, refresh token, recuperación de contraseña, CRUD de usuarios                | Base            | Disponible |
+| Roles y permisos (RBAC)  | Roles `Admin`/`User` y permisos por acción sobre cada modelo                      | Base            | Disponible |
+| Archivos                 | Subida, listado y borrado de archivos con almacenamiento en AWS S3                | Base            | Disponible |
+| Artículos                | Catálogo de productos: SKU, categoría, unidad de medida y precios                 | MVP             | Disponible |
+| Categorías               | Categorías jerárquicas con categoría padre e hijos                                | MVP             | Disponible |
+| Inventario y stock       | Existencias, stock mínimo, movimientos (entrada/salida/ajuste) y alertas          | MVP             | Disponible |
+| Búsqueda de artículos    | Búsqueda por nombre, SKU, descripción, categoría y filtros combinados             | MVP             | Disponible |
+| Balances e informes      | Stock valorizado por artículo y por categoría, y listado de movimientos           | MVP             | Disponible |
+| Ventas y caja            | Ventas, medios de pago y cierre de caja                                           | Siguiente etapa | Pendiente  |
+| Compras y proveedores    | Órdenes de compra, recepción de mercadería y cuentas con proveedores              | Siguiente etapa | Pendiente  |
+| Clientes                 | Registro de clientes y asociación a salidas de stock (cuenta corriente pendiente) | Siguiente etapa | Parcial    |
+| Presupuestos             | Cotizaciones y presupuestos para clientes                                         | Siguiente etapa | Pendiente  |
+| Listas de precios        | Precios diferenciados por lista o tipo de cliente                                 | Siguiente etapa | Pendiente  |
+| Multi-depósito           | Stock separado por sucursal o depósito                                            | Siguiente etapa | Pendiente  |
+| Facturación e IVA        | Comprobantes y cálculo de impuestos                                               | Siguiente etapa | Pendiente  |
+| Códigos de barras        | Generación, lectura y búsqueda por código de barras                               | Siguiente etapa | Pendiente  |
+| Auditoría                | Registro de operaciones sensibles y trazabilidad de cambios                       | Siguiente etapa | Pendiente  |
 
 > Los módulos marcados como “Próximo” o “Pendiente” forman parte del roadmap y todavía no están implementados. La base actual entrega la infraestructura y las convenciones para construirlos.
 
@@ -71,33 +71,45 @@ Todas las rutas requieren `Authorization: Bearer <accessToken>`. El rol `Admin` 
 
 ### Categorías
 
-| Método | Ruta | Descripción |
-|--------|------|-------------|
-| `GET` | `/category` | Listado paginado con búsqueda por nombre o descripción |
-| `GET` | `/category/tree` | Árbol completo de categorías |
-| `GET` | `/category/:id` | Detalle de una categoría |
-| `POST` | `/category` | Crear categoría (opcionalmente con `parentId`) |
-| `PATCH` | `/category/:id` | Actualizar categoría |
-| `DELETE` | `/category/:id` | Borrado lógico; se rechaza si tiene subcategorías o artículos |
+| Método   | Ruta             | Descripción                                                   |
+| -------- | ---------------- | ------------------------------------------------------------- |
+| `GET`    | `/category`      | Listado paginado con búsqueda por nombre o descripción        |
+| `GET`    | `/category/tree` | Árbol completo de categorías                                  |
+| `GET`    | `/category/:id`  | Detalle de una categoría                                      |
+| `POST`   | `/category`      | Crear categoría (opcionalmente con `parentId`)                |
+| `PATCH`  | `/category/:id`  | Actualizar categoría                                          |
+| `DELETE` | `/category/:id`  | Borrado lógico; se rechaza si tiene subcategorías o artículos |
 
 ### Artículos
 
-| Método | Ruta | Descripción |
-|--------|------|-------------|
-| `GET` | `/article` | Listado paginado con `search` (nombre, SKU o descripción) y `categoryId` |
-| `GET` | `/article/low-stock` | Artículos cuyo `currentStock` es menor o igual al `minStock` |
-| `GET` | `/article/stock-balance` | Stock valorizado total y agrupado por categoría |
-| `GET` | `/article/:id` | Detalle de un artículo |
-| `POST` | `/article` | Crear artículo; el SKU se normaliza a mayúsculas y el stock inicial es `0` |
-| `PATCH` | `/article/:id` | Actualizar artículo |
-| `DELETE` | `/article/:id` | Borrado lógico |
+| Método   | Ruta                     | Descripción                                                                |
+| -------- | ------------------------ | -------------------------------------------------------------------------- |
+| `GET`    | `/article`               | Listado paginado con `search` (nombre, SKU o descripción) y `categoryId`   |
+| `GET`    | `/article/low-stock`     | Artículos cuyo `currentStock` es menor o igual al `minStock`               |
+| `GET`    | `/article/stock-balance` | Stock valorizado total y agrupado por categoría                            |
+| `GET`    | `/article/:id`           | Detalle de un artículo                                                     |
+| `POST`   | `/article`               | Crear artículo; el SKU se normaliza a mayúsculas y el stock inicial es `0` |
+| `PATCH`  | `/article/:id`           | Actualizar artículo                                                        |
+| `DELETE` | `/article/:id`           | Borrado lógico                                                             |
 
 ### Movimientos de stock
 
-| Método | Ruta | Descripción |
-|--------|------|-------------|
-| `GET` | `/stock-movement` | Listado paginado filtrable por `articleId` y `type` |
-| `POST` | `/stock-movement` | Registrar `Entry`, `Exit` o `Adjustment` |
+| Método | Ruta              | Descripción                                         |
+| ------ | ----------------- | --------------------------------------------------- |
+| `GET`  | `/stock-movement` | Listado paginado filtrable por `articleId` y `type` |
+| `POST` | `/stock-movement` | Registrar `Entry`, `Exit` o `Adjustment`            |
+
+### Clientes
+
+| Método   | Ruta            | Descripción                                                                                                 |
+| -------- | --------------- | ----------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/customer`     | Listado paginado con búsqueda por nombre, documento, email o teléfono                                       |
+| `GET`    | `/customer/:id` | Ficha del cliente con estadísticas de sus salidas (cantidad, unidades, artículos distintos y última salida) |
+| `POST`   | `/customer`     | Crear cliente; el documento es opcional y único entre los clientes activos                                  |
+| `PATCH`  | `/customer/:id` | Actualizar cliente                                                                                          |
+| `DELETE` | `/customer/:id` | Borrado lógico; conserva el historial de movimientos                                                        |
+
+Las salidas de stock (`Exit`) aceptan un `customerId` opcional. El historial de un cliente se consulta con `GET /stock-movement?customerId=:id&type=Exit`.
 
 Reglas del stock:
 
@@ -212,19 +224,19 @@ La API queda disponible en `http://localhost:${SERVER_PORT}` y la documentación
 
 ## Scripts disponibles
 
-| Comando | Descripción |
-|---------|-------------|
-| `pnpm start:dev` | Servidor en modo desarrollo con hot-reload |
-| `pnpm build` | Compila la aplicación |
-| `pnpm start:prod` | Ejecuta la build de producción |
-| `pnpm test` | Tests unitarios |
-| `pnpm test:e2e` | Tests end-to-end |
-| `pnpm test:cov` | Tests con cobertura |
-| `pnpm lint` | ESLint con `--fix` (sin warnings permitidos) |
-| `pnpm format` | Formatea el código con Prettier |
+| Comando                            | Descripción                                         |
+| ---------------------------------- | --------------------------------------------------- |
+| `pnpm start:dev`                   | Servidor en modo desarrollo con hot-reload          |
+| `pnpm build`                       | Compila la aplicación                               |
+| `pnpm start:prod`                  | Ejecuta la build de producción                      |
+| `pnpm test`                        | Tests unitarios                                     |
+| `pnpm test:e2e`                    | Tests end-to-end                                    |
+| `pnpm test:cov`                    | Tests con cobertura                                 |
+| `pnpm lint`                        | ESLint con `--fix` (sin warnings permitidos)        |
+| `pnpm format`                      | Formatea el código con Prettier                     |
 | `pnpm migration:generate <nombre>` | Genera una migración a partir del diff de entidades |
-| `pnpm migration:run` | Compila y ejecuta las migraciones pendientes |
-| `pnpm db:seed` | Ejecuta los seeds de la base |
+| `pnpm migration:run`               | Compila y ejecuta las migraciones pendientes        |
+| `pnpm db:seed`                     | Ejecuta los seeds de la base                        |
 
 ## Convenciones de desarrollo
 

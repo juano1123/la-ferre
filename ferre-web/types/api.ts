@@ -61,6 +61,17 @@ export interface Customer {
   updatedAt?: string;
 }
 
+export interface CustomerExitStats {
+  totalExits: number;
+  totalUnits: number;
+  distinctArticles: number;
+  lastExitAt?: string | null;
+}
+
+export interface CustomerDetail extends Customer {
+  stats: CustomerExitStats;
+}
+
 export interface StockMovement {
   id: string;
   articleId: string;
